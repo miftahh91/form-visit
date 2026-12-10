@@ -66,7 +66,7 @@
         </div>
     </div>
 
-    <!-- VIEW 2: DASHBOARD TEKNISI (Tanpa Tabel) -->
+    <!-- VIEW 2: DASHBOARD TEKNISI (Menu Form + Tabel Bulan Berjalan) -->
     <div id="viewTeknisi" class="view-section">
         <h2>Dashboard Teknisi Lapangan</h2>
         <p style="text-align: center; color: #666;">Silakan pilih kategori formulir yang ingin diisi:</p>
@@ -74,6 +74,30 @@
             <div class="menu-card" onclick="pilihForm('Form Laporan Bulanan')">📋 Form Laporan Bulanan</div>
             <div class="menu-card pendampingan" onclick="pilihForm('Form Pendampingan')">🤝 Form Pendampingan</div>
             <div class="menu-card uats" onclick="pilihForm('Form UAT')">✅ Form UAT</div>
+        </div>
+
+        <div class="section-log">
+            <div class="log-header">
+                <h3>Rekap Log Bulan Berjalan (<span id="labelBulanTeknisi">-</span>)</h3>
+            </div>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Kategori Form</th>
+                            <th>Tanggal Visit</th>
+                            <th>Nama Teknisi</th>
+                            <th>Lokasi Visit</th>
+                            <th>Nomor Telp PIC</th>
+                            <th>Email PIC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="teknisiLogTableBody">
+                        <tr><td colspan="7" style="text-align: center;">Memuat data...</td></tr>
+                    </tbody>
+                </table>
+            </div>
         </div>
     </div>
 
@@ -84,7 +108,7 @@
             <div class="log-header">
                 <h3>Rekap Log Aktivitas Terpusat</h3>
                 <div style="display: flex; gap: 10px; align-items: center;">
-                    <input type="month" id="filterBulan" onchange="renderTable()">
+                    <input type="month" id="filterBulan" onchange="renderTable()" style="width: auto;">
                 </div>
             </div>
             <div style="overflow-x: auto;">
@@ -116,7 +140,6 @@
         <form id="dynamicForm" onsubmit="submitForm(event)">
             <div class="form-group">
                 <label for="teknisi">Nama Teknisi</label>
-                <!-- TAMBAHAN FITUR 1: onchange="setLokasiOtomatis()" -->
                 <select id="teknisi" required onchange="setLokasiOtomatis()">
                     <option value="">-- Pilih Nama Teknisi --</option>
                     <option value="Ridwan Mulyadi">Ridwan Mulyadi</option>
@@ -261,8 +284,28 @@
     let currentKategori = "";
     let logData = [];
 
+    function getBulanBerjalan() {
+        return new Date().toISOString().slice(0, 7);
+    }
+
+    function formatLabelBulan(yyyyMm) {
+        if (!yyyyMm || !yyyyMm.includes("-")) return yyyyMm || "-";
+        const [tahun, bulan] = yyyyMm.split("-");
+        const namaBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const idx = parseInt(bulan, 10) - 1;
+        return (namaBulan[idx] ? namaBulan[idx] : bulan) + " " + tahun;
+    }
+
     window.onload = function() {
-        document.getElementById('filterBulan').value = new Date().toISOString().slice(0, 7);
+        const bulanSekarang = getBulanBerjalan();
+        document.getElementById('filterBulan').value = bulanSekarang;
+        const labelBulan = document.getElementById('labelBulanTeknisi');
+        if (labelBulan) {
+            labelBulan.textContent = formatLabelBulan(bulanSekarang);
+        }
     };
 
     function prosesLogin() {
@@ -276,6 +319,7 @@
             document.getElementById('loginUser').value = "";
             document.getElementById('loginPass').value = "";
             gantiView('viewTeknisi');
+            fetchDataFromCloud();
         } else if (user === "admin" && pass === "miftaheostelkom") {
             currentRole = "Administrator";
             document.getElementById('activeRole').innerText = "Administrator";
@@ -313,6 +357,9 @@
         const inputSelect = document.getElementById('lokasiSelect');
         const inputTeks = document.getElementById('lokasiInput');
 
+        inputSelect.style.pointerEvents = "auto";
+        inputSelect.style.backgroundColor = "#fff";
+
         if (kategori === 'Form Pendampingan') {
             groupSelect.style.display = 'none';
             groupInput.style.display = 'block';
@@ -345,6 +392,7 @@
             fetchDataFromCloud();
         } else {
             gantiView('viewTeknisi');
+            fetchDataFromCloud();
         }
     }
 
@@ -356,7 +404,11 @@
             .then(data => {
                 if (Array.isArray(data)) {
                     logData = data;
-                    renderTable();
+                    if (currentRole === "Administrator") {
+                        renderTable();
+                    } else if (currentRole === "Teknisi") {
+                        renderTeknisiTable();
+                    }
                 }
             })
             .catch(err => console.error(err));
@@ -388,7 +440,6 @@
             payload.detail = document.getElementById('detail').value;
         } else {
             payload.lokasi = document.getElementById('lokasiSelect').value;
-            // Deteksi Kota otomatis dari mappingKota
             payload.kota = mappingKota[payload.lokasi] || "-"; 
             payload.pic = document.getElementById('pic').value;
             payload.telp = document.getElementById('telp').value;
@@ -444,7 +495,6 @@
                     `;
                 }
 
-                // DI SINI PENAMBAHAN PARAMETER EMAIL DAN PASSWORD
                 kirimTelegram(payload, response.eos, response.tele_eos, response.tele_id, response.row, response.email_kantor, response.pass_kantor);
 
                 Swal.fire({
@@ -537,18 +587,17 @@
         }).catch(err => console.log(err));
     }
 
-    function renderTable() {
-        const filterBulan = document.getElementById('filterBulan').value;
-        const tbody = document.getElementById('logTableBody');
+    function renderRowsToTbody(tbodyId, filteredItems, emptyMessage) {
+        const tbody = document.getElementById(tbodyId);
+        if (!tbody) return;
         tbody.innerHTML = '';
 
-        const filtered = logData.filter(i => i.tanggal && i.tanggal.startsWith(filterBulan));
-        if (filtered.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">Tidak ada data bulan ini</td></tr>';
+        if (filteredItems.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">${emptyMessage}</td></tr>`;
             return;
         }
 
-        filtered.forEach(i => {
+        filteredItems.forEach(i => {
             const telpVal = (i.kategori === 'Form Pendampingan') ? '-' : (i.telp || '-');
             const emailVal = (i.kategori === 'Form Pendampingan') ? '-' : (i.email || '-');
 
@@ -564,6 +613,22 @@
             `;
             tbody.appendChild(row);
         });
+    }
+
+    function renderTable() {
+        const filterBulan = document.getElementById('filterBulan').value;
+        const filtered = logData.filter(i => !filterBulan || (i.tanggal && i.tanggal.startsWith(filterBulan)));
+        renderRowsToTbody('logTableBody', filtered, 'Tidak ada data bulan ini');
+    }
+
+    function renderTeknisiTable() {
+        const bulanBerjalan = getBulanBerjalan();
+        const labelBulan = document.getElementById('labelBulanTeknisi');
+        if (labelBulan) {
+            labelBulan.textContent = formatLabelBulan(bulanBerjalan);
+        }
+        const filtered = logData.filter(i => i.tanggal && i.tanggal.startsWith(bulanBerjalan));
+        renderRowsToTbody('teknisiLogTableBody', filtered, 'Tidak ada data pada bulan berjalan');
     }
 
     // ==============================================================
