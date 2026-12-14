@@ -48,22 +48,26 @@
     <div class="top-bar">
         <div>Status Login: <strong id="activeRole">-</strong></div>
         <div id="logoutWrapper" style="display: none;">
-            <button class="btn-logout" onclick="prosesLogout()">Keluar (Logout)</button>
+            <button type="button" class="btn-logout" onclick="prosesLogout()">Keluar (Logout)</button>
         </div>
     </div>
 
     <!-- VIEW 1: HALAMAN LOGIN UTAMA -->
     <div id="viewLogin" class="view-section active">
         <h2>Login Portal Operasional</h2>
-        <div class="form-group" style="max-width: 400px; margin: 0 auto;">
-            <label for="loginUser">Username</label>
-            <input type="text" id="loginUser" placeholder="Masukkan username" class="form-group">
+        <form onsubmit="prosesLogin(event)" style="max-width: 400px; margin: 0 auto;">
+            <div class="form-group">
+                <label for="loginUser">Username</label>
+                <input type="text" id="loginUser" placeholder="Masukkan username" required>
+            </div>
 
-            <label for="loginPass">Password</label>
-            <input type="password" id="loginPass" placeholder="Masukkan password" class="form-group">
+            <div class="form-group">
+                <label for="loginPass">Password</label>
+                <input type="password" id="loginPass" placeholder="Masukkan password" required>
+            </div>
 
-            <button type="button" class="btn-submit" onclick="prosesLogin()">Masuk</button>
-        </div>
+            <button type="submit" class="btn-submit">Masuk</button>
+        </form>
     </div>
 
     <!-- VIEW 2: DASHBOARD TEKNISI (Menu Form + Tabel Bulan Berjalan) -->
@@ -134,7 +138,7 @@
 
     <!-- VIEW 4: FORM INPUT DINAMIS -->
     <div id="viewForm" class="view-section">
-        <button class="btn-back" onclick="kembaliKeDashboard()">← Kembali</button>
+        <button type="button" class="btn-back" onclick="kembaliKeDashboard()">← Kembali</button>
         <h2 id="formTitle">Formulir</h2>
 
         <form id="dynamicForm" onsubmit="submitForm(event)">
@@ -308,7 +312,8 @@
         }
     };
 
-    function prosesLogin() {
+    function prosesLogin(event) {
+        if (event) event.preventDefault();
         const user = document.getElementById('loginUser').value.trim();
         const pass = document.getElementById('loginPass').value.trim();
 
