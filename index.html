@@ -8,6 +8,8 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛠️</text></svg>">
     
     <title>Portal Operasional Teknisi</title>
     <style>
@@ -303,6 +305,31 @@
         return (namaBulan[idx] ? namaBulan[idx] : bulan) + " " + tahun;
     }
 
+    function formatTanggalIndonesia(tanggalStr) {
+        if (!tanggalStr) return "-";
+        const parts = String(tanggalStr).split("-");
+        if (parts.length !== 3) return tanggalStr;
+
+        const tahun = parseInt(parts[0], 10);
+        const bulanIdx = parseInt(parts[1], 10) - 1;
+        const tanggal = parseInt(parts[2], 10);
+
+        const dateObj = new Date(tahun, bulanIdx, tanggal);
+        if (isNaN(dateObj.getTime())) return tanggalStr;
+
+        const daftarHari = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const daftarBulan = [
+            "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+            "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+
+        const namaHari = daftarHari[dateObj.getDay()];
+        const namaBulan = daftarBulan[dateObj.getMonth()];
+        const tahunAsli = dateObj.getFullYear();
+
+        return `${namaHari}, ${tanggal} ${namaBulan} ${tahunAsli}`;
+    }
+
     window.onload = function() {
         const bulanSekarang = getBulanBerjalan();
         document.getElementById('filterBulan').value = bulanSekarang;
@@ -527,11 +554,12 @@
     }
 
     // ==============================================================
-    // FUNGSI KIRIM TELEGRAM (DENGAN NAMA KOTA, EMAIL, DAN PASSWORD KANTOR)
+    // FUNGSI KIRIM TELEGRAM (DENGAN HARI, KOTA, EMAIL, DAN PASSWORD KANTOR)
     // ==============================================================
     function kirimTelegram(data, namaEos, tagEos, teleId, rowBaru, emailKantor, passKantor) {
         if (TELEGRAM_BOT_TOKEN.includes("GANTI")) return;
 
+        const tanggalLengkap = formatTanggalIndonesia(data.tanggal);
         let pesanDetail = "";
         let infoKota = ""; 
         let infoAkunKantor = "";
@@ -561,7 +589,7 @@
         const pesan = `🚨 <b>NOTIFIKASI ${data.kategori.toUpperCase()}</b> 🚨\n\n` +
                       `📋 <b>Kategori Form:</b> ${data.kategori}\n` +
                       `👤 <b>Nama Teknisi:</b> ${data.teknisi}\n` +
-                      `📅 <b>Tanggal Kegiatan:</b> ${data.tanggal}\n\n` +
+                      `📅 <b>Tanggal Kegiatan:</b> ${tanggalLengkap}\n\n` +
                       
                       `${infoKota}` + 
                       `📍 <b>Lokasi Kegiatan:</b> ${data.lokasi}\n\n` +
