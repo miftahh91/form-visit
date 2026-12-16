@@ -275,12 +275,12 @@
     <div id="viewEosPusat" class="view-section">
         <div class="eos-badge">PORTAL MONITORING & INPUT EOS KANTOR PUSAT</div>
         <h2>Dashboard EOS Kantor Pusat</h2>
-        <p style="text-align: center; color: #666;">Pilih kategori lokasi operasional untuk mengisi form kunjungan:</p>
+        <p style="text-align: center; color: #666;">Pilih lokasi operasional untuk mengisi form kunjungan:</p>
 
         <div class="eos-grid">
-            <div class="eos-card" onclick="pilihFormEos('Kantor Wisma Mulia 2')">🏢 Kantor Pusat OJK Wisma Mulia 2</div>
-            <div class="eos-card" onclick="pilihFormEos('Kantor MRP')">🏢 Kantor Pusat OJK MRP</div>
-            <div class="eos-card" onclick="pilihFormEos('Kantor Soemitro')">🏢 Kantor Pusat OJK Soemitro</div>
+            <div class="eos-card" onclick="pilihFormEos('Kantor Pusat OJK Wisma Mulia 2')">🏢 Kantor Pusat OJK Wisma Mulia 2</div>
+            <div class="eos-card" onclick="pilihFormEos('Kantor Pusat OJK MRP')">🏢 Kantor Pusat OJK MRP</div>
+            <div class="eos-card" onclick="pilihFormEos('Kantor Pusat OJK Soemitro')">🏢 Kantor Pusat OJK Soemitro</div>
             <div class="eos-card" onclick="pilihFormEos('Data Center 1')">🖥️ Data Center 1</div>
             <div class="eos-card" onclick="pilihFormEos('Data Center 2')">🖥️ Data Center 2</div>
             <div class="eos-card" onclick="pilihFormEos('DRC Surabaya')">🛡️ DRC Surabaya</div>
@@ -294,7 +294,7 @@
                 </div>
             </div>
 
-            <div class="summary-grid" id="summaryKategoriEos">
+            <div class="summary-grid" id="summaryLokasiEos">
                 <div class="summary-card eos">
                     <div class="summary-label">Kantor Pusat OJK Wisma Mulia 2</div>
                     <div class="summary-count" id="eosCountWismaMulia">0</div>
@@ -326,7 +326,6 @@
                     <thead>
                         <tr>
                             <th>Timestamp</th>
-                            <th>Kategori</th>
                             <th>Nama EOS</th>
                             <th>Lokasi Visit</th>
                             <th>Tanggal Visit</th>
@@ -336,7 +335,7 @@
                         </tr>
                     </thead>
                     <tbody id="eosLogTableBody">
-                        <tr><td colspan="8" style="text-align: center;">Memuat data EOS...</td></tr>
+                        <tr><td colspan="7" style="text-align: center;">Memuat data EOS...</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -349,11 +348,6 @@
         <h2 id="formEosTitle">Form Kunjungan EOS Kantor Pusat</h2>
 
         <form id="dynamicFormEos" onsubmit="submitFormEos(event)">
-            <div class="form-group">
-                <label for="eosKategori">Kategori</label>
-                <input type="text" id="eosKategori" readonly style="background-color: #e9ecef;">
-            </div>
-
             <div class="form-group">
                 <label for="namaEos">Nama EOS</label>
                 <select id="namaEos" required>
@@ -405,7 +399,6 @@
     const WEB_APP_URL_EOS = "https://script.google.com/macros/s/AKfycbwglZlHesXeF1-PRyZwDHyHzRvLeI3X_-Sdc2ds3pmErdHYFvxNdIpOw3wdVo4wphPXcw/exec";
     const SECRET_TOKEN = "MiftahTeknisi2026SecureKey";
     const EOS_PASSWORD = "EOSOJK";
-    // Ganti sesuai password Teknisi Daerah yang kamu inginkan:
     const TEKNISI_PASSWORD = "TeknisiVisit";
     
     const TELEGRAM_BOT_TOKEN = "8886255384:AAGaf0Rcdu5-I9O-wFXOixyk3rlSRBwgY0s";
@@ -415,15 +408,6 @@
     let currentKategori = "";
     let logData = [];
     let eosLogData = [];
-
-    const mappingLokasiEos = {
-        "Kantor Wisma Mulia 2": "Kantor Wisma Mulia 2",
-        "Kantor MRP": "Kantor MRP",
-        "Kantor Soemitro": "Kantor Soemitro",
-        "Data Center 1": "Data Center 1",
-        "Data Center 2": "Data Center 2",
-        "DRC Surabaya": "DRC Surabaya"
-    };
 
     function getBulanBerjalan() {
         return new Date().toISOString().slice(0, 7);
@@ -606,12 +590,10 @@
         gantiView('viewForm');
     }
 
-    function pilihFormEos(kategoriEos) {
-        currentKategori = kategoriEos;
+    function pilihFormEos(lokasiEos) {
         document.getElementById('dynamicFormEos').reset();
-        document.getElementById('formEosTitle').innerText = "Form Kunjungan - " + kategoriEos;
-        document.getElementById('eosKategori').value = kategoriEos;
-        document.getElementById('lokasiVisitEos').value = mappingLokasiEos[kategoriEos] || kategoriEos;
+        document.getElementById('formEosTitle').innerText = "Form Kunjungan - " + lokasiEos;
+        document.getElementById('lokasiVisitEos').value = lokasiEos;
         gantiView('viewFormEos');
     }
 
@@ -789,7 +771,6 @@
         const payloadEos = {
             token: SECRET_TOKEN,
             source: "eos_pusat",
-            kategori: document.getElementById('eosKategori').value,
             namaEos: document.getElementById('namaEos').value,
             lokasi: document.getElementById('lokasiVisitEos').value,
             tanggal: document.getElementById('tanggalVisitEos').value,
@@ -812,7 +793,6 @@
 
                 const popupHTML = `
                     <div style="text-align: left; font-size: 14px; line-height: 1.6; word-wrap: break-word;">
-                        <b>Kategori:</b> ${payloadEos.kategori}<br>
                         <b>Nama EOS:</b> <span style="color:#1f4e78; font-weight:bold;">${payloadEos.namaEos}</span><br>
                         <b>Lokasi Visit:</b> ${payloadEos.lokasi}<br>
                         <b>Tanggal Visit:</b> ${formatTanggalIndonesia(payloadEos.tanggal)}<br>
@@ -852,7 +832,6 @@
 
         const tanggalLengkap = formatTanggalIndonesia(data.tanggal);
         const pesan = `🏢 <b>NOTIFIKASI KUNJUNGAN EOS KANTOR PUSAT</b> 🏢\n\n` +
-                      `📋 <b>Kategori:</b> ${data.kategori}\n` +
                       `👷 <b>Nama EOS:</b> ${data.namaEos}\n` +
                       `📍 <b>Lokasi Visit:</b> ${data.lokasi}\n` +
                       `📅 <b>Tanggal Visit:</b> ${tanggalLengkap}\n\n` +
@@ -1004,17 +983,17 @@
         const filtered = eosLogData.filter(i => !filterBulan || (i.tanggal && String(i.tanggal).startsWith(filterBulan)));
 
         const counts = {
-            "Kantor Wisma Mulia 2": 0,
-            "Kantor MRP": 0,
-            "Kantor Soemitro": 0,
+            "Kantor Pusat OJK Wisma Mulia 2": 0,
+            "Kantor Pusat OJK MRP": 0,
+            "Kantor Pusat OJK Soemitro": 0,
             "Data Center 1": 0,
             "Data Center 2": 0,
             "DRC Surabaya": 0
         };
 
         filtered.forEach(item => {
-            if (item && counts.hasOwnProperty(item.kategori)) {
-                counts[item.kategori]++;
+            if (item && counts.hasOwnProperty(item.lokasi)) {
+                counts[item.lokasi]++;
             }
         });
 
@@ -1023,9 +1002,9 @@
             if (el) el.textContent = val;
         };
 
-        setCount('eosCountWismaMulia', counts["Kantor Wisma Mulia 2"]);
-        setCount('eosCountMrp', counts["Kantor MRP"]);
-        setCount('eosCountSoemitro', counts["Kantor Soemitro"]);
+        setCount('eosCountWismaMulia', counts["Kantor Pusat OJK Wisma Mulia 2"]);
+        setCount('eosCountMrp', counts["Kantor Pusat OJK MRP"]);
+        setCount('eosCountSoemitro', counts["Kantor Pusat OJK Soemitro"]);
         setCount('eosCountDc1', counts["Data Center 1"]);
         setCount('eosCountDc2', counts["Data Center 2"]);
         setCount('eosCountDrcSurabaya', counts["DRC Surabaya"]);
@@ -1035,7 +1014,7 @@
         tbody.innerHTML = '';
 
         if (filtered.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center;">Tidak ada data EOS pada periode ini</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">Tidak ada data EOS pada periode ini</td></tr>`;
             return;
         }
 
@@ -1043,9 +1022,8 @@
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${i.timestamp || '-'}</td>
-                <td><b>${i.kategori || '-'}</b></td>
                 <td>${i.namaEos || '-'}</td>
-                <td>${i.lokasi || '-'}</td>
+                <td><b>${i.lokasi || '-'}</b></td>
                 <td>${i.tanggal || '-'}</td>
                 <td>${i.pic || '-'}</td>
                 <td>${i.telp || '-'}</td>
