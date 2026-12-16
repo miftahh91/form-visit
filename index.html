@@ -23,11 +23,22 @@
         .view-section { display: none; }
         .view-section.active { display: block; }
 
+        .login-role-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; max-width: 560px; margin: 25px auto 10px; }
+        .btn-role-eos { background-color: #1f4e78; color: #fff; border: none; padding: 18px; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.2s; border-bottom: 4px solid #00a8cc; }
+        .btn-role-eos:hover { background-color: #163a59; transform: translateY(-2px); }
+        .btn-role-teknisi { background-color: #2c3e50; color: #fff; border: none; padding: 18px; border-radius: 8px; font-size: 16px; cursor: pointer; font-weight: bold; transition: 0.2s; border-bottom: 4px solid #3498db; }
+        .btn-role-teknisi:hover { background-color: #1e2b38; transform: translateY(-2px); }
+
         .menu-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
         .menu-card { background: #3498db; color: white; padding: 20px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: bold; font-size: 16px; transition: 0.2s; }
         .menu-card:hover { background: #2980b9; transform: translateY(-2px); }
         .menu-card.uats { background: #e67e22; }
         .menu-card.pendampingan { background: #27ae60; }
+
+        .eos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 20px; }
+        .eos-card { background: #1f4e78; color: #fff; padding: 18px; border-radius: 8px; text-align: center; cursor: pointer; font-weight: bold; font-size: 15px; transition: 0.2s; border-bottom: 4px solid #00a8cc; }
+        .eos-card:hover { background: #163a59; transform: translateY(-2px); }
+        .eos-badge { display: inline-block; background: #eef4f9; color: #1f4e78; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: bold; margin-bottom: 10px; }
 
         .btn-submit { background-color: #2c3e50; color: white; border: none; padding: 12px; width: 100%; border-radius: 5px; font-size: 16px; cursor: pointer; font-weight: bold; margin-top: 10px; }
         .btn-back { background-color: #95a5a6; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-bottom: 15px; font-weight: bold; }
@@ -39,6 +50,7 @@
         .summary-card { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #3498db; border-radius: 6px; padding: 12px 14px; }
         .summary-card.pendampingan { border-left-color: #27ae60; }
         .summary-card.uats { border-left-color: #e67e22; }
+        .summary-card.eos { border-left-color: #1f4e78; }
         .summary-label { font-size: 12px; color: #6c757d; font-weight: bold; }
         .summary-count { font-size: 22px; font-weight: bold; color: #2c3e50; margin-top: 4px; }
         
@@ -61,25 +73,18 @@
         </div>
     </div>
 
-    <!-- VIEW 1: HALAMAN LOGIN UTAMA -->
+    <!-- VIEW 1: HALAMAN LOGIN UTAMA (2 TOMBOL) -->
     <div id="viewLogin" class="view-section active">
         <h2>Login Portal Operasional</h2>
-        <form onsubmit="prosesLogin(event)" style="max-width: 400px; margin: 0 auto;">
-            <div class="form-group">
-                <label for="loginUser">Username</label>
-                <input type="text" id="loginUser" placeholder="Masukkan username" required>
-            </div>
+        <p style="text-align: center; color: #666;">Silakan pilih jalur masuk sesuai peran Anda:</p>
 
-            <div class="form-group">
-                <label for="loginPass">Password</label>
-                <input type="password" id="loginPass" placeholder="Masukkan password" required>
-            </div>
-
-            <button type="submit" class="btn-submit">Masuk</button>
-        </form>
+        <div class="login-role-grid">
+            <button type="button" class="btn-role-eos" onclick="loginEos()">🧑‍💼 EOS</button>
+            <button type="button" class="btn-role-teknisi" onclick="loginTeknisiDaerah()">👷 Teknisi Daerah</button>
+        </div>
     </div>
 
-    <!-- VIEW 2: DASHBOARD TEKNISI (Menu Form + Tabel Bulan Berjalan) -->
+    <!-- VIEW 2: DASHBOARD TEKNISI (Menu Form + Tabel Bulan Berjalan 5 Kolom) -->
     <div id="viewTeknisi" class="view-section">
         <h2>Dashboard Teknisi Lapangan</h2>
         <p style="text-align: center; color: #666;">Silakan pilih kategori formulir yang ingin diisi:</p>
@@ -116,64 +121,17 @@
                             <th>Tanggal Visit</th>
                             <th>Nama Teknisi</th>
                             <th>Lokasi Visit</th>
-                            <th>Nomor Telp PIC</th>
-                            <th>Email PIC</th>
                         </tr>
                     </thead>
                     <tbody id="teknisiLogTableBody">
-                        <tr><td colspan="7" style="text-align: center;">Memuat data...</td></tr>
+                        <tr><td colspan="5" style="text-align: center;">Memuat data...</td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
     </div>
 
-    <!-- VIEW 3: DASHBOARD ADMINISTRATOR (Dengan Tabel & Filter Bulan) -->
-    <div id="viewAdmin" class="view-section">
-        <h2>Dashboard Administrator</h2>
-        <div class="section-log" style="margin-top: 10px; border-top: none;">
-            <div class="log-header">
-                <h3>Rekap Log Aktivitas Terpusat</h3>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                    <input type="month" id="filterBulan" onchange="renderTable()" style="width: auto;">
-                </div>
-            </div>
-            <div class="summary-grid" id="summaryKategoriAdmin">
-                <div class="summary-card">
-                    <div class="summary-label">Form Laporan Bulanan</div>
-                    <div class="summary-count" id="adminCountLaporanBulanan">0</div>
-                </div>
-                <div class="summary-card pendampingan">
-                    <div class="summary-label">Form Pendampingan</div>
-                    <div class="summary-count" id="adminCountPendampingan">0</div>
-                </div>
-                <div class="summary-card uats">
-                    <div class="summary-label">Form UAT</div>
-                    <div class="summary-count" id="adminCountUat">0</div>
-                </div>
-            </div>
-            <div style="overflow-x: auto;">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Timestamp</th>
-                            <th>Kategori Form</th>
-                            <th>Tanggal Visit</th>
-                            <th>Nama Teknisi</th>
-                            <th>Lokasi Visit</th>
-                            <th>Nomor Telp PIC</th>
-                            <th>Email PIC</th>
-                        </tr>
-                    </thead>
-                    <tbody id="logTableBody">
-                        <tr><td colspan="7" style="text-align: center;">Memuat data...</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </div>
-
-    <!-- VIEW 4: FORM INPUT DINAMIS -->
+    <!-- VIEW 3: FORM INPUT DINAMIS TEKNISI -->
     <div id="viewForm" class="view-section">
         <button type="button" class="btn-back" onclick="kembaliKeDashboard()">← Kembali</button>
         <h2 id="formTitle">Formulir</h2>
@@ -312,11 +270,137 @@
             <button type="submit" id="btnSubmitForm" class="btn-submit">Submit</button>
         </form>
     </div>
+
+    <!-- VIEW 4: DASHBOARD EOS KANTOR PUSAT -->
+    <div id="viewEosPusat" class="view-section">
+        <div class="eos-badge">PORTAL MONITORING & INPUT EOS KANTOR PUSAT</div>
+        <h2>Dashboard EOS Kantor Pusat</h2>
+        <p style="text-align: center; color: #666;">Pilih kategori lokasi operasional untuk mengisi form kunjungan:</p>
+
+        <div class="eos-grid">
+            <div class="eos-card" onclick="pilihFormEos('Kantor Wisma Mulia 2')">🏢 Kantor Wisma Mulia 2</div>
+            <div class="eos-card" onclick="pilihFormEos('Kantor MRP')">🏢 Kantor MRP</div>
+            <div class="eos-card" onclick="pilihFormEos('Kantor Soemitro')">🏢 Kantor Soemitro</div>
+            <div class="eos-card" onclick="pilihFormEos('Data Center 1')">🖥️ Data Center 1</div>
+            <div class="eos-card" onclick="pilihFormEos('Data Center 2')">🖥️ Data Center 2</div>
+            <div class="eos-card" onclick="pilihFormEos('DRC Surabaya')">🛡️ DRC Surabaya</div>
+        </div>
+
+        <div class="section-log">
+            <div class="log-header">
+                <h3>Rekap Log EOS Kantor Pusat (<span id="labelBulanEos">-</span>)</h3>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="month" id="filterBulanEos" onchange="renderEosTable()" style="width: auto;">
+                </div>
+            </div>
+
+            <div class="summary-grid" id="summaryKategoriEos">
+                <div class="summary-card eos">
+                    <div class="summary-label">Kantor Wisma Mulia 2</div>
+                    <div class="summary-count" id="eosCountWismaMulia">0</div>
+                </div>
+                <div class="summary-card eos">
+                    <div class="summary-label">Kantor MRP</div>
+                    <div class="summary-count" id="eosCountMrp">0</div>
+                </div>
+                <div class="summary-card eos">
+                    <div class="summary-label">Kantor Soemitro</div>
+                    <div class="summary-count" id="eosCountSoemitro">0</div>
+                </div>
+                <div class="summary-card eos">
+                    <div class="summary-label">Data Center 1</div>
+                    <div class="summary-count" id="eosCountDc1">0</div>
+                </div>
+                <div class="summary-card eos">
+                    <div class="summary-label">Data Center 2</div>
+                    <div class="summary-count" id="eosCountDc2">0</div>
+                </div>
+                <div class="summary-card eos">
+                    <div class="summary-label">DRC Surabaya</div>
+                    <div class="summary-count" id="eosCountDrcSurabaya">0</div>
+                </div>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Kategori</th>
+                            <th>Nama EOS</th>
+                            <th>Lokasi Visit</th>
+                            <th>Tanggal Visit</th>
+                            <th>Nama PIC</th>
+                            <th>Nomor Telp PIC</th>
+                            <th>Email PIC</th>
+                        </tr>
+                    </thead>
+                    <tbody id="eosLogTableBody">
+                        <tr><td colspan="8" style="text-align: center;">Memuat data EOS...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- VIEW 5: FORM INPUT KHUSUS EOS KANTOR PUSAT -->
+    <div id="viewFormEos" class="view-section">
+        <button type="button" class="btn-back" onclick="kembaliKeDashboard()">← Kembali</button>
+        <h2 id="formEosTitle">Form Kunjungan EOS Kantor Pusat</h2>
+
+        <form id="dynamicFormEos" onsubmit="submitFormEos(event)">
+            <div class="form-group">
+                <label for="eosKategori">Kategori</label>
+                <input type="text" id="eosKategori" readonly style="background-color: #e9ecef;">
+            </div>
+
+            <div class="form-group">
+                <label for="namaEos">Nama EOS</label>
+                <select id="namaEos" required>
+                    <option value="">-- Pilih Nama EOS --</option>
+                    <option value="Miftahuddin">Miftahuddin</option>
+                    <option value="Ismoyo">Ismoyo</option>
+                    <!-- Tambahkan nama EOS lainnya sesuai kebutuhan -->
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="lokasiVisitEos">Lokasi Visit</label>
+                <input type="text" id="lokasiVisitEos" readonly required style="background-color: #e9ecef;">
+            </div>
+
+            <div class="form-group">
+                <label for="tanggalVisitEos">Tanggal Visit</label>
+                <input type="date" id="tanggalVisitEos" required>
+            </div>
+
+            <div class="form-group">
+                <label for="namaPicEos">Nama PIC</label>
+                <input type="text" id="namaPicEos" placeholder="Nama PIC di lokasi" required>
+            </div>
+
+            <div class="form-group">
+                <label for="telpPicEos">Nomor Telp PIC</label>
+                <input type="tel" id="telpPicEos" placeholder="08xxxxxxxxxx" required>
+            </div>
+
+            <div class="form-group">
+                <label for="emailPicEos">Email PIC</label>
+                <input type="email" id="emailPicEos" placeholder="email@domain.com" required>
+            </div>
+
+            <button type="submit" id="btnSubmitFormEos" class="btn-submit">Submit</button>
+        </form>
+    </div>
 </div>
 
 <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUXKqbuZjjzaOMm9nNV5impk2IyVmuRkaOseiMAVO95SdzyrhsSoA3fZzczzoRphkO/exec";
+    const WEB_APP_URL_EOS = "https://script.google.com/macros/s/AKfycbwglZlHesXeF1-PRyZwDHyHzRvLeI3X_-Sdc2ds3pmErdHYFvxNdIpOw3wdVo4wphPXcw/exec";
     const SECRET_TOKEN = "MiftahTeknisi2026SecureKey";
+    const EOS_PASSWORD = "EOSOJK";
+    // Ganti sesuai password Teknisi Daerah yang kamu inginkan:
+    const TEKNISI_PASSWORD = "TeknisiVisit";
     
     const TELEGRAM_BOT_TOKEN = "8886255384:AAGaf0Rcdu5-I9O-wFXOixyk3rlSRBwgY0s";
     const TELEGRAM_CHAT_ID = "-1004352471713";
@@ -324,6 +408,16 @@
     let currentRole = "";
     let currentKategori = "";
     let logData = [];
+    let eosLogData = [];
+
+    const mappingLokasiEos = {
+        "Kantor Wisma Mulia 2": "Kantor Wisma Mulia 2",
+        "Kantor MRP": "Kantor MRP",
+        "Kantor Soemitro": "Kantor Soemitro",
+        "Data Center 1": "Data Center 1",
+        "Data Center 2": "Data Center 2",
+        "DRC Surabaya": "DRC Surabaya"
+    };
 
     function getBulanBerjalan() {
         return new Date().toISOString().slice(0, 7);
@@ -367,37 +461,90 @@
 
     window.onload = function() {
         const bulanSekarang = getBulanBerjalan();
-        document.getElementById('filterBulan').value = bulanSekarang;
+        const filterBulanEos = document.getElementById('filterBulanEos');
+        if (filterBulanEos) {
+            filterBulanEos.value = bulanSekarang;
+        }
         const labelBulan = document.getElementById('labelBulanTeknisi');
         if (labelBulan) {
             labelBulan.textContent = formatLabelBulan(bulanSekarang);
         }
+        const labelBulanEos = document.getElementById('labelBulanEos');
+        if (labelBulanEos) {
+            labelBulanEos.textContent = formatLabelBulan(bulanSekarang);
+        }
     };
 
-    function prosesLogin(event) {
-        if (event) event.preventDefault();
-        const user = document.getElementById('loginUser').value.trim();
-        const pass = document.getElementById('loginPass').value.trim();
+    function loginTeknisiDaerah() {
+        Swal.fire({
+            title: 'Login Teknisi Daerah',
+            text: 'Masukkan password Teknisi Daerah',
+            input: 'password',
+            inputPlaceholder: 'Masukkan password',
+            inputAttributes: {
+                autocapitalize: 'off',
+                autocorrect: 'off'
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Masuk',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#2c3e50',
+            preConfirm: (passwordInput) => {
+                if (!passwordInput) {
+                    Swal.showValidationMessage('Password wajib diisi');
+                    return false;
+                }
+                if (passwordInput !== TEKNISI_PASSWORD) {
+                    Swal.showValidationMessage('Password salah');
+                    return false;
+                }
+                return true;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                currentRole = "Teknisi";
+                document.getElementById('activeRole').innerText = "Teknisi Lapangan";
+                document.getElementById('logoutWrapper').style.display = 'block';
+                gantiView('viewTeknisi');
+                fetchDataFromCloud();
+            }
+        });
+    }
 
-        if (user === "admin" && pass === "TeknisiVisit") {
-            currentRole = "Teknisi";
-            document.getElementById('activeRole').innerText = "Teknisi Lapangan";
-            document.getElementById('logoutWrapper').style.display = 'block';
-            document.getElementById('loginUser').value = "";
-            document.getElementById('loginPass').value = "";
-            gantiView('viewTeknisi');
-            fetchDataFromCloud();
-        } else if (user === "admin" && pass === "miftaheostelkom") {
-            currentRole = "Administrator";
-            document.getElementById('activeRole').innerText = "Administrator";
-            document.getElementById('logoutWrapper').style.display = 'block';
-            document.getElementById('loginUser').value = "";
-            document.getElementById('loginPass').value = "";
-            gantiView('viewAdmin');
-            fetchDataFromCloud();
-        } else {
-            alert("Username atau Password salah!");
-        }
+    function loginEos() {
+        Swal.fire({
+            title: 'Login EOS',
+            text: 'Masukkan password EOS',
+            input: 'password',
+            inputPlaceholder: 'Masukkan password',
+            inputAttributes: {
+                autocapitalize: 'off',
+                autocorrect: 'off'
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Masuk',
+            cancelButtonText: 'Batal',
+            confirmButtonColor: '#1f4e78',
+            preConfirm: (passwordInput) => {
+                if (!passwordInput) {
+                    Swal.showValidationMessage('Password wajib diisi');
+                    return false;
+                }
+                if (passwordInput !== EOS_PASSWORD) {
+                    Swal.showValidationMessage('Password salah');
+                    return false;
+                }
+                return true;
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                currentRole = "EOS_PUSAT";
+                document.getElementById('activeRole').innerText = "EOS Kantor Pusat";
+                document.getElementById('logoutWrapper').style.display = 'block';
+                gantiView('viewEosPusat');
+                fetchEosDataFromCloud();
+            }
+        });
     }
 
     function prosesLogout() {
@@ -453,10 +600,19 @@
         gantiView('viewForm');
     }
 
+    function pilihFormEos(kategoriEos) {
+        currentKategori = kategoriEos;
+        document.getElementById('dynamicFormEos').reset();
+        document.getElementById('formEosTitle').innerText = "Form Kunjungan - " + kategoriEos;
+        document.getElementById('eosKategori').value = kategoriEos;
+        document.getElementById('lokasiVisitEos').value = mappingLokasiEos[kategoriEos] || kategoriEos;
+        gantiView('viewFormEos');
+    }
+
     function kembaliKeDashboard() {
-        if (currentRole === "Administrator") {
-            gantiView('viewAdmin');
-            fetchDataFromCloud();
+        if (currentRole === "EOS_PUSAT") {
+            gantiView('viewEosPusat');
+            fetchEosDataFromCloud();
         } else {
             gantiView('viewTeknisi');
             fetchDataFromCloud();
@@ -471,14 +627,32 @@
             .then(data => {
                 if (Array.isArray(data)) {
                     logData = data;
-                    if (currentRole === "Administrator") {
-                        renderTable();
-                    } else if (currentRole === "Teknisi") {
+                    if (currentRole === "Teknisi") {
                         renderTeknisiTable();
                     }
                 }
             })
             .catch(err => console.error(err));
+    }
+
+    function fetchEosDataFromCloud() {
+        if (!WEB_APP_URL_EOS || WEB_APP_URL_EOS.includes("GANTI_DENGAN")) {
+            eosLogData = [];
+            renderEosTable();
+            return;
+        }
+
+        fetch(`${WEB_APP_URL_EOS}?token=${SECRET_TOKEN}&source=eos_pusat`)
+            .then(res => res.json())
+            .then(data => {
+                eosLogData = Array.isArray(data) ? data : [];
+                renderEosTable();
+            })
+            .catch(err => {
+                console.error(err);
+                eosLogData = [];
+                renderEosTable();
+            });
     }
 
     // ==============================================================
@@ -589,6 +763,110 @@
     }
 
     // ==============================================================
+    // FUNGSI SUBMIT FORM KHUSUS EOS KANTOR PUSAT
+    // ==============================================================
+    function submitFormEos(event) {
+        event.preventDefault();
+
+        if (!WEB_APP_URL_EOS || WEB_APP_URL_EOS.includes("GANTI_DENGAN")) {
+            Swal.fire('Konfigurasi Belum Lengkap', 'Silakan isi WEB_APP_URL_EOS terlebih dahulu untuk database khusus EOS.', 'warning');
+            return;
+        }
+
+        Swal.fire({
+            title: 'Mengirim Data EOS...',
+            text: 'Mohon tunggu sebentar',
+            allowOutsideClick: false,
+            didOpen: () => { Swal.showLoading(); }
+        });
+
+        const payloadEos = {
+            token: SECRET_TOKEN,
+            source: "eos_pusat",
+            kategori: document.getElementById('eosKategori').value,
+            namaEos: document.getElementById('namaEos').value,
+            lokasi: document.getElementById('lokasiVisitEos').value,
+            tanggal: document.getElementById('tanggalVisitEos').value,
+            pic: document.getElementById('namaPicEos').value,
+            telp: document.getElementById('telpPicEos').value,
+            email: document.getElementById('emailPicEos').value,
+            timestamp: new Date().toLocaleString('id-ID')
+        };
+
+        fetch(WEB_APP_URL_EOS, {
+            method: 'POST',
+            body: JSON.stringify(payloadEos)
+        })
+        .then(res => res.json())
+        .then(response => {
+            Swal.close();
+            if (response.result === "success") {
+                eosLogData.unshift(payloadEos);
+                kirimTelegramEos(payloadEos);
+
+                const popupHTML = `
+                    <div style="text-align: left; font-size: 14px; line-height: 1.6; word-wrap: break-word;">
+                        <b>Kategori:</b> ${payloadEos.kategori}<br>
+                        <b>Nama EOS:</b> <span style="color:#1f4e78; font-weight:bold;">${payloadEos.namaEos}</span><br>
+                        <b>Lokasi Visit:</b> ${payloadEos.lokasi}<br>
+                        <b>Tanggal Visit:</b> ${formatTanggalIndonesia(payloadEos.tanggal)}<br>
+                        <b>Nama PIC:</b> ${payloadEos.pic}<br>
+                        <b>Nomor Telp PIC:</b> ${payloadEos.telp}<br>
+                        <b>Email PIC:</b> ${payloadEos.email}<br>
+                        <b>Waktu Pengajuan:</b> ${payloadEos.timestamp}
+                    </div>
+                `;
+
+                Swal.fire({
+                    title: 'Data EOS Berhasil Disubmit!',
+                    html: popupHTML,
+                    icon: 'success',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#1f4e78',
+                    width: 'auto',
+                    padding: '1.5em'
+                }).then((result) => {
+                    document.getElementById('dynamicFormEos').reset();
+                    if (result.isConfirmed) {
+                        kembaliKeDashboard();
+                    }
+                });
+            } else {
+                Swal.fire('Error', 'Gagal menyimpan data EOS: ' + (response.error || 'Terjadi kesalahan'), 'error');
+            }
+        })
+        .catch(() => {
+            Swal.close();
+            Swal.fire('Error', 'Terjadi kesalahan sistem saat mengirim data EOS.', 'error');
+        });
+    }
+
+    function kirimTelegramEos(data) {
+        if (TELEGRAM_BOT_TOKEN.includes("GANTI")) return;
+
+        const tanggalLengkap = formatTanggalIndonesia(data.tanggal);
+        const pesan = `🏢 <b>NOTIFIKASI KUNJUNGAN EOS KANTOR PUSAT</b> 🏢\n\n` +
+                      `📋 <b>Kategori:</b> ${data.kategori}\n` +
+                      `👷 <b>Nama EOS:</b> ${data.namaEos}\n` +
+                      `📍 <b>Lokasi Visit:</b> ${data.lokasi}\n` +
+                      `📅 <b>Tanggal Visit:</b> ${tanggalLengkap}\n\n` +
+                      `👤 <b>Nama PIC:</b> ${data.pic}\n` +
+                      `📞 <b>No Telp PIC:</b> ${data.telp}\n` +
+                      `📧 <b>Email PIC:</b> ${data.email}\n\n` +
+                      `⏱️ <b>Waktu Pengajuan:</b> ${data.timestamp}`;
+
+        fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                chat_id: TELEGRAM_CHAT_ID,
+                text: pesan,
+                parse_mode: 'HTML'
+            })
+        }).catch(err => console.log(err));
+    }
+
+    // ==============================================================
     // FUNGSI KIRIM TELEGRAM (DENGAN HARI, KOTA, EMAIL, DAN PASSWORD KANTOR)
     // ==============================================================
     function kirimTelegram(data, namaEos, tagEos, teleId, rowBaru, emailKantor, passKantor) {
@@ -675,20 +953,17 @@
         if (elUat) elUat.textContent = totalUat;
     }
 
-    function renderRowsToTbody(tbodyId, filteredItems, emptyMessage) {
+    function renderTeknisiRows(tbodyId, filteredItems, emptyMessage) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
         tbody.innerHTML = '';
 
         if (filteredItems.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="text-align: center;">${emptyMessage}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="5" style="text-align: center;">${emptyMessage}</td></tr>`;
             return;
         }
 
         filteredItems.forEach(i => {
-            const telpVal = (i.kategori === 'Form Pendampingan') ? '-' : (i.telp || '-');
-            const emailVal = (i.kategori === 'Form Pendampingan') ? '-' : (i.email || '-');
-
             const row = document.createElement('tr');
             row.innerHTML = `
                 <td>${i.timestamp}</td>
@@ -696,18 +971,9 @@
                 <td>${i.tanggal}</td>
                 <td>${i.teknisi}</td>
                 <td>${i.lokasi}</td>
-                <td>${telpVal}</td>
-                <td>${emailVal}</td>
             `;
             tbody.appendChild(row);
         });
-    }
-
-    function renderTable() {
-        const filterBulan = document.getElementById('filterBulan').value;
-        const filtered = logData.filter(i => !filterBulan || (i.tanggal && i.tanggal.startsWith(filterBulan)));
-        updateSummaryKategori(filtered, 'adminCountLaporanBulanan', 'adminCountPendampingan', 'adminCountUat');
-        renderRowsToTbody('logTableBody', filtered, 'Tidak ada data bulan ini');
     }
 
     function renderTeknisiTable() {
@@ -718,7 +984,69 @@
         }
         const filtered = logData.filter(i => i.tanggal && i.tanggal.startsWith(bulanBerjalan));
         updateSummaryKategori(filtered, 'teknisiCountLaporanBulanan', 'teknisiCountPendampingan', 'teknisiCountUat');
-        renderRowsToTbody('teknisiLogTableBody', filtered, 'Tidak ada data pada bulan berjalan');
+        renderTeknisiRows('teknisiLogTableBody', filtered, 'Tidak ada data pada bulan berjalan');
+    }
+
+    function renderEosTable() {
+        const filterBulanEosEl = document.getElementById('filterBulanEos');
+        const filterBulan = filterBulanEosEl ? filterBulanEosEl.value : getBulanBerjalan();
+        const labelBulanEos = document.getElementById('labelBulanEos');
+        if (labelBulanEos) {
+            labelBulanEos.textContent = formatLabelBulan(filterBulan || getBulanBerjalan());
+        }
+
+        const filtered = eosLogData.filter(i => !filterBulan || (i.tanggal && String(i.tanggal).startsWith(filterBulan)));
+
+        const counts = {
+            "Kantor Wisma Mulia 2": 0,
+            "Kantor MRP": 0,
+            "Kantor Soemitro": 0,
+            "Data Center 1": 0,
+            "Data Center 2": 0,
+            "DRC Surabaya": 0
+        };
+
+        filtered.forEach(item => {
+            if (item && counts.hasOwnProperty(item.kategori)) {
+                counts[item.kategori]++;
+            }
+        });
+
+        const setCount = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+        };
+
+        setCount('eosCountWismaMulia', counts["Kantor Wisma Mulia 2"]);
+        setCount('eosCountMrp', counts["Kantor MRP"]);
+        setCount('eosCountSoemitro', counts["Kantor Soemitro"]);
+        setCount('eosCountDc1', counts["Data Center 1"]);
+        setCount('eosCountDc2', counts["Data Center 2"]);
+        setCount('eosCountDrcSurabaya', counts["DRC Surabaya"]);
+
+        const tbody = document.getElementById('eosLogTableBody');
+        if (!tbody) return;
+        tbody.innerHTML = '';
+
+        if (filtered.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="8" style="text-align: center;">Tidak ada data EOS pada periode ini</td></tr>`;
+            return;
+        }
+
+        filtered.forEach(i => {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+                <td>${i.timestamp || '-'}</td>
+                <td><b>${i.kategori || '-'}</b></td>
+                <td>${i.namaEos || '-'}</td>
+                <td>${i.lokasi || '-'}</td>
+                <td>${i.tanggal || '-'}</td>
+                <td>${i.pic || '-'}</td>
+                <td>${i.telp || '-'}</td>
+                <td>${i.email || '-'}</td>
+            `;
+            tbody.appendChild(row);
+        });
     }
 
     // ==============================================================
