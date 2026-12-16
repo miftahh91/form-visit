@@ -33,7 +33,14 @@
         .btn-back { background-color: #95a5a6; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; margin-bottom: 15px; font-weight: bold; }
         
         .section-log { margin-top: 40px; border-top: 2px solid #eee; padding-top: 20px; }
-        .log-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+        .log-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 15px; }
+        .summary-card { background: #f8f9fa; border: 1px solid #dee2e6; border-left: 4px solid #3498db; border-radius: 6px; padding: 12px 14px; }
+        .summary-card.pendampingan { border-left-color: #27ae60; }
+        .summary-card.uats { border-left-color: #e67e22; }
+        .summary-label { font-size: 12px; color: #6c757d; font-weight: bold; }
+        .summary-count { font-size: 22px; font-weight: bold; color: #2c3e50; margin-top: 4px; }
         
         table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
         th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
@@ -86,6 +93,20 @@
             <div class="log-header">
                 <h3>Rekap Log Bulan Berjalan (<span id="labelBulanTeknisi">-</span>)</h3>
             </div>
+            <div class="summary-grid" id="summaryKategoriTeknisi">
+                <div class="summary-card">
+                    <div class="summary-label">Form Laporan Bulanan</div>
+                    <div class="summary-count" id="teknisiCountLaporanBulanan">0</div>
+                </div>
+                <div class="summary-card pendampingan">
+                    <div class="summary-label">Form Pendampingan</div>
+                    <div class="summary-count" id="teknisiCountPendampingan">0</div>
+                </div>
+                <div class="summary-card uats">
+                    <div class="summary-label">Form UAT</div>
+                    <div class="summary-count" id="teknisiCountUat">0</div>
+                </div>
+            </div>
             <div style="overflow-x: auto;">
                 <table>
                     <thead>
@@ -115,6 +136,20 @@
                 <h3>Rekap Log Aktivitas Terpusat</h3>
                 <div style="display: flex; gap: 10px; align-items: center;">
                     <input type="month" id="filterBulan" onchange="renderTable()" style="width: auto;">
+                </div>
+            </div>
+            <div class="summary-grid" id="summaryKategoriAdmin">
+                <div class="summary-card">
+                    <div class="summary-label">Form Laporan Bulanan</div>
+                    <div class="summary-count" id="adminCountLaporanBulanan">0</div>
+                </div>
+                <div class="summary-card pendampingan">
+                    <div class="summary-label">Form Pendampingan</div>
+                    <div class="summary-count" id="adminCountPendampingan">0</div>
+                </div>
+                <div class="summary-card uats">
+                    <div class="summary-label">Form UAT</div>
+                    <div class="summary-count" id="adminCountUat">0</div>
                 </div>
             </div>
             <div style="overflow-x: auto;">
@@ -620,6 +655,26 @@
         }).catch(err => console.log(err));
     }
 
+    function updateSummaryKategori(items, bulananId, pendampinganId, uatId) {
+        let totalBulanan = 0;
+        let totalPendampingan = 0;
+        let totalUat = 0;
+
+        items.forEach(item => {
+            if (item.kategori === 'Form Laporan Bulanan') totalBulanan++;
+            else if (item.kategori === 'Form Pendampingan') totalPendampingan++;
+            else if (item.kategori === 'Form UAT') totalUat++;
+        });
+
+        const elBulanan = document.getElementById(bulananId);
+        const elPendampingan = document.getElementById(pendampinganId);
+        const elUat = document.getElementById(uatId);
+
+        if (elBulanan) elBulanan.textContent = totalBulanan;
+        if (elPendampingan) elPendampingan.textContent = totalPendampingan;
+        if (elUat) elUat.textContent = totalUat;
+    }
+
     function renderRowsToTbody(tbodyId, filteredItems, emptyMessage) {
         const tbody = document.getElementById(tbodyId);
         if (!tbody) return;
@@ -651,6 +706,7 @@
     function renderTable() {
         const filterBulan = document.getElementById('filterBulan').value;
         const filtered = logData.filter(i => !filterBulan || (i.tanggal && i.tanggal.startsWith(filterBulan)));
+        updateSummaryKategori(filtered, 'adminCountLaporanBulanan', 'adminCountPendampingan', 'adminCountUat');
         renderRowsToTbody('logTableBody', filtered, 'Tidak ada data bulan ini');
     }
 
@@ -661,6 +717,7 @@
             labelBulan.textContent = formatLabelBulan(bulanBerjalan);
         }
         const filtered = logData.filter(i => i.tanggal && i.tanggal.startsWith(bulanBerjalan));
+        updateSummaryKategori(filtered, 'teknisiCountLaporanBulanan', 'teknisiCountPendampingan', 'teknisiCountUat');
         renderRowsToTbody('teknisiLogTableBody', filtered, 'Tidak ada data pada bulan berjalan');
     }
 
