@@ -152,7 +152,7 @@
                     <option value="Muhammad Fauzi">Muhammad Fauzi</option>
                     <option value="Dwi Pringgo Zubiantono">Dwi Pringgo Zubiantono</option>
                     <option value="Muhammad Wahyu">Muhammad Wahyu</option>
-                    <option value="Arfan Affandi">Arfan Affandi</option>
+                    <option value="Fardhil Hidaman">Fardhil Hidaman</option>
                     <option value="Wahyu Mulaputra Maspeke">Wahyu Mulaputra Maspeke</option>
                     <option value="Sulaiman">Sulaiman</option>
                     <option value="Fuja Rizky Sahbana">Fuja Rizky Sahbana</option>
@@ -396,7 +396,8 @@
 
 <script>
     const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxUXKqbuZjjzaOMm9nNV5impk2IyVmuRkaOseiMAVO95SdzyrhsSoA3fZzczzoRphkO/exec";
-    const WEB_APP_URL_EOS = "https://script.google.com/macros/s/AKfycbwglZlHesXeF1-PRyZwDHyHzRvLeI3X_-Sdc2ds3pmErdHYFvxNdIpOw3wdVo4wphPXcw/exec";
+    // Disatukan ke deployment Web App project "log visit" (pastikan sudah di-deploy ulang versi baru)
+    const WEB_APP_URL_EOS = WEB_APP_URL;
     const SECRET_TOKEN = "MiftahTeknisi2026SecureKey";
     const EOS_PASSWORD = "EOSOJK";
     const TEKNISI_PASSWORD = "TeknisiVisit";
@@ -413,6 +414,12 @@
         return new Date().toISOString().slice(0, 7);
     }
 
+    function extractYearMonth(tanggalVal) {
+        if (!tanggalVal) return "";
+        const match = String(tanggalVal).match(/(\d{4}-\d{2})/);
+        return match ? match[1] : "";
+    }
+
     function formatLabelBulan(yyyyMm) {
         if (!yyyyMm || !yyyyMm.includes("-")) return yyyyMm || "-";
         const [tahun, bulan] = yyyyMm.split("-");
@@ -426,12 +433,12 @@
 
     function formatTanggalIndonesia(tanggalStr) {
         if (!tanggalStr) return "-";
-        const parts = String(tanggalStr).split("-");
-        if (parts.length !== 3) return tanggalStr;
+        const match = String(tanggalStr).match(/(\d{4})-(\d{2})-(\d{2})/);
+        if (!match) return tanggalStr;
 
-        const tahun = parseInt(parts[0], 10);
-        const bulanIdx = parseInt(parts[1], 10) - 1;
-        const tanggal = parseInt(parts[2], 10);
+        const tahun = parseInt(match[1], 10);
+        const bulanIdx = parseInt(match[2], 10) - 1;
+        const tanggal = parseInt(match[3], 10);
 
         const dateObj = new Date(tahun, bulanIdx, tanggal);
         if (isNaN(dateObj.getTime())) return tanggalStr;
@@ -630,7 +637,7 @@
             return;
         }
 
-        fetch(`${WEB_APP_URL_EOS}?token=${SECRET_TOKEN}&source=eos_pusat`)
+        fetch(`${WEB_APP_URL_EOS}?token=${SECRET_TOKEN}&target=log_eos`)
             .then(res => res.json())
             .then(data => {
                 eosLogData = Array.isArray(data) ? data : [];
@@ -768,12 +775,14 @@
             didOpen: () => { Swal.showLoading(); }
         });
 
+        const rawTanggalEos = document.getElementById('tanggalVisitEos').value;
         const payloadEos = {
             token: SECRET_TOKEN,
+            target: "log_eos",
             source: "eos_pusat",
             namaEos: document.getElementById('namaEos').value,
             lokasi: document.getElementById('lokasiVisitEos').value,
-            tanggal: document.getElementById('tanggalVisitEos').value,
+            tanggal: rawTanggalEos,
             pic: document.getElementById('namaPicEos').value,
             telp: document.getElementById('telpPicEos').value,
             email: document.getElementById('emailPicEos').value,
@@ -788,7 +797,10 @@
         .then(response => {
             Swal.close();
             if (response.result === "success") {
-                eosLogData.unshift(payloadEos);
+                const displayRecord = Object.assign({}, payloadEos, {
+                    tanggal: response.tanggal || payloadEos.tanggal
+                });
+                eosLogData.unshift(displayRecord);
                 kirimTelegramEos(payloadEos);
 
                 const popupHTML = `
@@ -967,7 +979,7 @@
         if (labelBulan) {
             labelBulan.textContent = formatLabelBulan(bulanBerjalan);
         }
-        const filtered = logData.filter(i => i.tanggal && i.tanggal.startsWith(bulanBerjalan));
+        const filtered = logData.filter(i => extractYearMonth(i.tanggal) === bulanBerjalan);
         updateSummaryKategori(filtered, 'teknisiCountLaporanBulanan', 'teknisiCountPendampingan', 'teknisiCountUat');
         renderTeknisiRows('teknisiLogTableBody', filtered, 'Tidak ada data pada bulan berjalan');
     }
@@ -980,7 +992,7 @@
             labelBulanEos.textContent = formatLabelBulan(filterBulan || getBulanBerjalan());
         }
 
-        const filtered = eosLogData.filter(i => !filterBulan || (i.tanggal && String(i.tanggal).startsWith(filterBulan)));
+        const filtered = eosLogData.filter(i => !filterBulan || extractYearMonth(i.tanggal) === filterBulan);
 
         const counts = {
             "Kantor Pusat OJK Wisma Mulia 2": 0,
@@ -1048,7 +1060,7 @@
         "Muhammad Fauzi": "KOJK Prov Banten",
         "Dwi Pringgo Zubiantono": "KOJK Prov Daerah Istimewa Yogyakarta",
         "Muhammad Wahyu": "KOJK Prov Sumatera Barat",
-        "Arfan Affandi": "KOJK Prov Riau",
+        "Fardhil Hidaman": "KOJK Prov Riau",
         "Wahyu Mulaputra Maspeke": "KOJK Prov Sulawesi Utara, Gorontalo dan Maluku Utara",
         "Sulaiman": "KOJK Prov Lampung",
         "Fuja Rizky Sahbana": "KOJK Prov Kalimantan Selatan",
